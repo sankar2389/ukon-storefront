@@ -37,6 +37,7 @@ const CATEGORIES: Array<"All" | Category> = [
   "Tawa & Kadai",
   "Triply & Cast Iron",
   "Appliances",
+  "Combos & Stoves",
   "Spares & Lighters",
 ];
 
@@ -234,7 +235,7 @@ export default function App() {
                 href="#catalog"
                 className="inline-flex h-11 items-center gap-2 rounded-xl bg-amber-500 px-5 text-sm font-semibold text-stone-950 transition-colors hover:bg-amber-400"
               >
-                Explore 63 Products
+                Explore {CATALOG.length} Products
                 <ArrowRight className="h-4 w-4" />
               </a>
               <button
@@ -255,7 +256,7 @@ export default function App() {
                 <div className="text-stone-400">Manufacturing Legacy</div>
               </div>
               <div>
-                <div className="text-lg font-semibold text-white tabular-nums">63 SKUs</div>
+                <div className="text-lg font-semibold text-white tabular-nums">{CATALOG.length} SKUs</div>
                 <div className="text-stone-400">Cookware &amp; Appliances</div>
               </div>
               <div>
@@ -440,6 +441,32 @@ export default function App() {
                 className="flex flex-col justify-between rounded-2xl border border-stone-200/90 bg-white p-4 transition-colors hover:border-amber-400"
               >
                 <div>
+                  <div className="relative mb-3 flex aspect-[4/3] items-center justify-center overflow-hidden rounded-xl border border-stone-100 bg-stone-50/80 p-3">
+                    {item.image ? (
+                      <img
+                        src={item.image}
+                        alt={item.name}
+                        loading="lazy"
+                        onError={(e) => {
+                          e.currentTarget.src = "/images/psy-range.jpg";
+                        }}
+                        className="h-full w-full object-contain transition-transform duration-300 hover:scale-105"
+                      />
+                    ) : (
+                      <div className="flex flex-col items-center gap-1 text-stone-400">
+                        <Package className="h-7 w-7 stroke-[1.5]" />
+                        <span className="text-[10px] font-medium uppercase tracking-wider">
+                          {item.brand} Genuine Part
+                        </span>
+                      </div>
+                    )}
+                    {item.originalMrp && item.originalMrp > item.mrp && (
+                      <span className="absolute left-2 top-2 rounded-md bg-emerald-600 px-1.5 py-0.5 text-[10px] font-semibold text-white tabular-nums">
+                        Save {Math.round(((item.originalMrp - item.mrp) / item.originalMrp) * 100)}%
+                      </span>
+                    )}
+                  </div>
+
                   <div className="flex items-center justify-between gap-2">
                     <span className="rounded-md bg-stone-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-stone-700">
                       {item.brand}
@@ -489,10 +516,18 @@ export default function App() {
                       ) : (
                         <>
                           <div className="text-[11px] text-stone-400">
-                            MRP {item.caseLot ? `· Case Lot ${item.caseLot}` : ""}
+                            {item.originalMrp ? "Offer Price" : "MRP"}
+                            {item.caseLot ? ` · Case Lot ${item.caseLot}` : ""}
                           </div>
-                          <div className="text-lg font-bold text-stone-950 tabular-nums">
-                            {inr(item.mrp)}
+                          <div className="flex items-baseline gap-1.5">
+                            <span className="text-lg font-bold text-stone-950 tabular-nums">
+                              {inr(item.mrp)}
+                            </span>
+                            {item.originalMrp && item.originalMrp > item.mrp && (
+                              <span className="text-xs text-stone-400 line-through tabular-nums">
+                                {inr(item.originalMrp)}
+                              </span>
+                            )}
                           </div>
                         </>
                       )}
