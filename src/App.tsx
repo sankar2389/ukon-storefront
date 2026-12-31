@@ -1,5 +1,11 @@
 import { useMemo, useRef, useState } from "react";
-import { motion, useScroll, useTransform } from "motion/react";
+import {
+  AnimatePresence,
+  motion,
+  useMotionValueEvent,
+  useScroll,
+  useTransform,
+} from "motion/react";
 import {
   ArrowRight,
   Check,
@@ -54,96 +60,168 @@ const inr = (n: number) =>
 
 const MILLIBAR_SHELF_IDS = [4, 25, 27, 76] as const;
 
-const SCROLL_BEATS = [
+const MOTION_STAGES = [
   {
+    index: "01",
     metric: "57 yrs",
-    title: "Forged in Madurai",
-    copy: "Virgin-grade aluminium & heavy-gauge stainless cookers built since 1969 with 5-year warranty.",
-    image:
-      "https://www.psyshoppy.com/public/uploads/all/FASC7dZrePAKFc6d8lDh2RIwFkThK3gzJU83YxaG.png",
-    align: "right" as const,
+    title: "Diva 5L Induction Cooker",
+    copy: "Virgin-grade aluminium outer-lid pressure cooker with 5-year warranty and induction-ready base.",
+    image: "/images/daylight-diva-cooker.jpg",
+    skuId: 4,
+    price: "₹1,775",
   },
   {
+    index: "02",
+    metric: "800 W",
+    title: "Icon 800W 3-Jar Mixer",
+    copy: "High-torque copper motor built for heavy Indian masalas, chutneys, and wet batter.",
+    image: "/images/daylight-icon-mixer.jpg",
+    skuId: 25,
+    price: "₹4,950",
+  },
+  {
+    index: "03",
+    metric: "Granite",
+    title: "Dura 2L Table Top Grinder",
+    copy: "Natural granite roller stones with quiet drive for daily idli and dosa batter.",
+    image: "/images/daylight-dura-grinder.jpg",
+    skuId: 27,
+    price: "₹5,750",
+  },
+  {
+    index: "04",
+    metric: "3 Burner",
+    title: "Glory Glasstop Gas Stove",
+    copy: "Toughened black glass top with forged brass burners and heavy cast-iron pan supports.",
+    image: "/images/daylight-glory-stove.jpg",
+    skuId: 76,
+    price: "₹7,850",
+  },
+  {
+    index: "05",
     metric: "5 mm",
-    title: "Even-heat gauge",
-    copy: "3mm to 5mm non-stick tawas, triply kadais, and seasoned cast iron that hold heat without hot spots.",
-    image:
-      "https://www.psyshoppy.com/public/uploads/all/O3BN1DjSMdkPbX7JAEglgNC0kpfRoauu5h8QQnVK.webp",
-    align: "left" as const,
+    title: "Mahalaxmi Triply & Tawa",
+    copy: "Heavy-gauge triply stainless kadais and 5mm non-stick tawas for even heat distribution.",
+    image: "/images/daylight-triply-kadai.jpg",
+    skuId: 48,
+    price: "₹2,195",
   },
-  {
-    metric: "1800 W",
-    title: "High-torque copper",
-    copy: "800W 3-jar mixer grinders, granite-stone wet grinders, and induction cooktops made for Indian kitchens.",
-    image:
-      "https://www.psyshoppy.com/public/uploads/all/ybMalN5AoxVW6wZo5z1693kIxvw60KVf2pmpT9KT.png",
-    align: "right" as const,
-  },
-];
+] as const;
 
-function SeamlessHero({ onExplore }: { onExplore: () => void }) {
-  const ref = useRef<HTMLElement | null>(null);
+function MotionPipelineShowcase({
+  onAddSku,
+  onExplore,
+}: {
+  onAddSku: (skuId: number) => void;
+  onExplore: () => void;
+}) {
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const [activeIdx, setActiveIdx] = useState(0);
   const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start start", "end start"],
+    target: trackRef,
+    offset: ["start start", "end end"],
   });
-  const bgScale = useTransform(scrollYProgress, [0, 1], [1, 1.12]);
-  const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "14%"]);
-  const textY = useTransform(scrollYProgress, [0, 1], ["0%", "24%"]);
-  const textOpacity = useTransform(scrollYProgress, [0, 0.75], [1, 0]);
+
+  useMotionValueEvent(scrollYProgress, "change", (latest) => {
+    const idx = Math.min(
+      MOTION_STAGES.length - 1,
+      Math.max(0, Math.floor(latest * MOTION_STAGES.length)),
+    );
+    setActiveIdx(idx);
+  });
+
+  const stageScale = useTransform(scrollYProgress, [0, 0.5, 1], [1, 1.08, 1.02]);
+  const stageX = useTransform(
+    scrollYProgress,
+    [0, 0.25, 0.5, 0.75, 1],
+    ["0%", "-2%", "2%", "-2%", "0%"],
+  );
+  const stage = MOTION_STAGES[activeIdx];
 
   return (
-    <section
-      ref={ref}
-      className="relative flex min-h-[82vh] items-center overflow-hidden bg-[#3b6fd8] text-white"
-    >
-      <motion.img
-        src="/images/daylight-diva-cooker.jpg"
-        alt="UKON 3D Pressure Cooker"
-        style={{ scale: bgScale, y: bgY }}
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
-      />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-slate-950/55 via-slate-950/20 to-transparent" />
+    <section ref={trackRef} className="relative h-[280vh] bg-[#3b6fd8] text-white">
+      <div className="sticky top-16 flex h-[calc(100vh-4rem)] items-center overflow-hidden">
+        <AnimatePresence mode="wait">
+          <motion.img
+            key={stage.image}
+            src={stage.image}
+            alt={stage.title}
+            initial={{ opacity: 0, scale: 1.06 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.98 }}
+            transition={{ duration: 0.55, ease: "easeOut" }}
+            style={{ scale: stageScale, x: stageX }}
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+          />
+        </AnimatePresence>
 
-      <motion.div
-        style={{ y: textY, opacity: textOpacity }}
-        className="relative z-10 mx-auto w-full max-w-7xl px-4 py-20 sm:px-6"
-      >
-        <div className="max-w-xl space-y-6">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/15 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-white backdrop-blur-md">
-            <Sparkles className="h-3.5 w-3.5 text-[#d9f94b]" />
-            PSY Daspan · Madurai Since 1969
-          </div>
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-slate-950/65 via-slate-950/20 to-slate-950/25" />
 
-          <h1 className="font-display text-5xl font-black leading-[0.95] tracking-tight text-white sm:text-7xl">
-            Built for Indian
-            <br />
-            kitchens.
-          </h1>
+        <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col justify-between gap-8 px-4 py-10 sm:px-6 lg:flex-row lg:items-end">
+          <motion.div
+            key={stage.index}
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, ease: "easeOut" }}
+            className="max-w-lg space-y-4"
+          >
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-white backdrop-blur-md">
+              <Sparkles className="h-3.5 w-3.5 text-[#d9f94b]" />
+              {stage.index} / 0{MOTION_STAGES.length} · Scroll Multi-Angle
+            </div>
 
-          <p className="max-w-md text-sm leading-relaxed text-blue-50/95 sm:text-base">
-            {CATALOG.length} cookware &amp; appliance essentials — Diva &amp; Daspan pressure
-            cookers, Mahalaxmi triply, Icon mixers, and Dura wet grinders.
-          </p>
+            <div className="font-display text-6xl font-black leading-none tracking-tight text-white sm:text-8xl">
+              {stage.metric}
+            </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <a
-              href="#shelf"
-              className="inline-flex h-11 items-center gap-2 rounded-full bg-[#f97316] px-6 text-xs font-bold uppercase tracking-wider text-white shadow-lg shadow-orange-500/30 transition-transform hover:scale-[1.03]"
-            >
-              Pick Your Lineup
-              <ArrowRight className="h-4 w-4" />
-            </a>
-            <button
-              type="button"
-              onClick={onExplore}
-              className="inline-flex h-11 items-center gap-2 rounded-full border border-white/40 bg-white/15 px-5 text-xs font-semibold text-white backdrop-blur-md hover:bg-white/25"
-            >
-              Explore {CATALOG.length} SKUs
-            </button>
+            <h1 className="font-display text-3xl font-bold text-white sm:text-4xl">
+              {stage.title}
+            </h1>
+
+            <p className="max-w-md text-sm leading-relaxed text-blue-50/95">
+              {stage.copy}
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => onAddSku(stage.skuId)}
+                className="inline-flex h-11 items-center gap-2 rounded-full bg-[#f97316] px-6 text-xs font-bold uppercase tracking-wider text-white shadow-lg shadow-orange-500/30 transition-transform hover:scale-[1.03]"
+              >
+                Add to Tray · {stage.price}
+                <Plus className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={onExplore}
+                className="inline-flex h-11 items-center gap-2 rounded-full border border-white/40 bg-white/15 px-5 text-xs font-semibold text-white backdrop-blur-md hover:bg-white/25"
+              >
+                Explore {CATALOG.length} SKUs
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </motion.div>
+
+          {/* 5-Render Quick Switcher */}
+          <div className="flex flex-wrap gap-2 rounded-2xl border border-white/25 bg-slate-950/30 p-2.5 backdrop-blur-md lg:flex-col">
+            {MOTION_STAGES.map((s, idx) => (
+              <button
+                key={s.index}
+                type="button"
+                onClick={() => setActiveIdx(idx)}
+                className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs transition-all ${
+                  activeIdx === idx
+                    ? "bg-white text-slate-950 font-bold shadow-sm"
+                    : "text-white/85 hover:bg-white/15"
+                }`}
+              >
+                <span className="font-mono text-[11px] opacity-70">{s.index}</span>
+                <span className="whitespace-nowrap">{s.title}</span>
+              </button>
+            ))}
           </div>
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 }
@@ -310,58 +388,19 @@ export default function App() {
         </div>
       </header>
 
-      {/* Beat 1: Seamless Full-Bleed Nano Banana 3D Hero */}
-      <SeamlessHero
+      {/* Sticky 5-Render Motion Pipeline */}
+      <MotionPipelineShowcase
+        onAddSku={(skuId) => {
+          const item = CATALOG.find((c) => c.id === skuId);
+          if (item) {
+            addToCart(item);
+            setCartOpen(true);
+          }
+        }}
         onExplore={() =>
           document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" })
         }
       />
-
-      {/* Beat 2: Scroll-Revealed 3D Craft Choreography (Borderless) */}
-      <section className="bg-[#f1f5f9] py-20">
-        <div className="mx-auto max-w-7xl space-y-20 px-4 sm:px-6">
-          {SCROLL_BEATS.map((b) => (
-            <motion.div
-              key={b.metric}
-              initial={{ opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.35 }}
-              transition={{ duration: 0.6, ease: "easeOut" }}
-              className="grid items-center gap-10 lg:grid-cols-12"
-            >
-              <div
-                className={`space-y-4 lg:col-span-6 ${
-                  b.align === "left" ? "lg:order-2" : ""
-                }`}
-              >
-                <div className="font-display text-6xl font-black leading-none tracking-tight text-slate-950 sm:text-8xl">
-                  {b.metric}
-                </div>
-                <h2 className="text-2xl font-bold text-slate-900">{b.title}</h2>
-                <p className="max-w-md text-sm leading-relaxed text-slate-600 sm:text-base">
-                  {b.copy}
-                </p>
-              </div>
-
-              <motion.div
-                initial={{ opacity: 0, scale: 0.92, y: 20 }}
-                whileInView={{ opacity: 1, scale: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.35 }}
-                transition={{ duration: 0.65, ease: "easeOut" }}
-                className={`flex items-center justify-center lg:col-span-6 ${
-                  b.align === "left" ? "lg:order-1" : ""
-                }`}
-              >
-                <img
-                  src={b.image}
-                  alt={b.title}
-                  className="h-72 w-full max-w-md object-contain mix-blend-multiply drop-shadow-[0_28px_24px_rgba(15,23,42,0.16)] sm:h-80"
-                />
-              </motion.div>
-            </motion.div>
-          ))}
-        </div>
-      </section>
 
       {/* Beat 3: Full-Bleed Sunlit "Now you're ready" */}
       <section className="relative overflow-hidden bg-[#3b6fd8] py-20 text-white">
