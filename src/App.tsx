@@ -212,139 +212,230 @@ export default function App() {
         </div>
       </header>
 
-      {/* Obsidian Editorial Hero (Inspired by Signature Showcase Reels) */}
-      <section className="relative overflow-hidden bg-[#0c0a09] text-stone-100">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_65%_40%,rgba(245,158,11,0.16),transparent_60%)]" />
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:py-20">
-          <div className="relative z-10 space-y-6 lg:col-span-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-300">
-              <Sparkles className="h-3.5 w-3.5" />
-              57 Years of Cookware Craft · Madurai
-            </div>
-            <h1 className="font-display text-5xl font-bold leading-[1.02] tracking-tight text-stone-50 sm:text-6xl">
-              Crafted for Every{" "}
-              <span className="italic text-amber-400">Indian Kitchen.</span>
-            </h1>
-            <p className="max-w-xl text-sm leading-relaxed text-stone-300 sm:text-base">
-              Explore the complete 63-SKU range from PSY Daspan Industries — Diva &amp; Daspan
-              pressure cookers, Mahalaxmi triply &amp; cast iron, and Saraswathi wet grinders. Buy
-              single units at MRP or order wholesale Case Lots directly.
-            </p>
-            <div className="flex flex-wrap items-center gap-3">
-              <a
-                href="#catalog"
-                className="inline-flex h-11 items-center gap-2 rounded-xl bg-amber-500 px-5 text-sm font-semibold text-stone-950 transition-colors hover:bg-amber-400"
-              >
-                Explore {CATALOG.length} Products
-                <ArrowRight className="h-4 w-4" />
-              </a>
-              <button
-                type="button"
-                onClick={() => {
-                  setMode("dealer");
-                  document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
-                }}
-                className="inline-flex h-11 items-center gap-2 rounded-xl border border-stone-700 bg-stone-900/80 px-5 text-sm font-medium text-stone-200 transition-colors hover:border-stone-500"
-              >
-                <Package className="h-4 w-4 text-amber-400" />
-                Switch to Dealer Case Lot
-              </button>
-            </div>
-            <div className="grid grid-cols-3 gap-4 border-t border-stone-800 pt-6 text-xs">
-              <div>
-                <div className="text-lg font-semibold text-white tabular-nums">57 yrs</div>
-                <div className="text-stone-400">Manufacturing Legacy</div>
+      {/* Obsidian Editorial Stage (Mr. Biriyaniwala + Sushi Verse Showcase) */}
+      <section
+        className="relative overflow-hidden bg-[#0b0a09] text-stone-100 select-none"
+        onPointerDown={(e) => {
+          (e.currentTarget as HTMLElement).dataset.dragX = String(e.clientX);
+        }}
+        onPointerUp={(e) => {
+          const startX = Number((e.currentTarget as HTMLElement).dataset.dragX || 0);
+          if (!startX) return;
+          const delta = e.clientX - startX;
+          if (Math.abs(delta) > 48) {
+            setChapterIdx((i) =>
+              delta < 0
+                ? (i + 1) % SIGNATURE_CHAPTERS.length
+                : (i - 1 + SIGNATURE_CHAPTERS.length) % SIGNATURE_CHAPTERS.length,
+            );
+          }
+        }}
+      >
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_55%_45%,rgba(245,158,11,0.18),transparent_58%)]" />
+
+        {/* Giant Layered Watermark Behind Product */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 text-center font-display text-[22vw] font-bold leading-none tracking-[0.08em] text-stone-100/[0.045] lg:text-[15rem]"
+        >
+          {chapter.watermark}
+        </div>
+
+        <div className="relative z-10 mx-auto max-w-7xl px-4 pb-8 pt-10 sm:px-6 lg:pb-12 lg:pt-14">
+          <div className="grid items-center gap-8 lg:grid-cols-12">
+            {/* Left Rail: Chapter Meta, Copy & CTAs */}
+            <div className="space-y-5 lg:col-span-4">
+              <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-[11px] font-medium text-amber-300">
+                <Sparkles className="h-3.5 w-3.5" />
+                57 Years of Cookware Craft · Madurai
               </div>
-              <div>
-                <div className="text-lg font-semibold text-white tabular-nums">{CATALOG.length} SKUs</div>
-                <div className="text-stone-400">Cookware &amp; Appliances</div>
+
+              <div className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-amber-400">
+                <span className="tabular-nums">
+                  {chapter.index} / 0{SIGNATURE_CHAPTERS.length}
+                </span>
+                <span className="h-px w-8 bg-amber-500/40" />
+                <span>{chapter.tag}</span>
               </div>
-              <div>
-                <div className="text-lg font-semibold text-white tabular-nums">5 Yrs</div>
-                <div className="text-stone-400">Diva Cooker Warranty</div>
+
+              <h1 className="font-display text-4xl font-bold leading-[1.03] tracking-tight text-stone-50 sm:text-5xl">
+                {chapter.title}
+              </h1>
+
+              <div className="font-display text-2xl font-semibold text-amber-400 tabular-nums">
+                {chapter.price}
+              </div>
+
+              <p className="text-sm leading-relaxed text-stone-300">
+                {chapter.description}
+              </p>
+
+              <div className="flex flex-wrap gap-1.5">
+                {chapter.highlights.map((h) => (
+                  <span
+                    key={h}
+                    className="rounded-full border border-stone-700/80 bg-stone-900/90 px-2.5 py-1 text-[11px] text-stone-300"
+                  >
+                    {h}
+                  </span>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const target = CATALOG.find((c) => c.id === chapter.skuId);
+                    if (target) {
+                      addToCart(target);
+                      setCartOpen(true);
+                    }
+                  }}
+                  className="inline-flex h-10 items-center gap-2 rounded-xl bg-amber-500 px-4 text-xs font-semibold text-stone-950 transition-colors hover:bg-amber-400"
+                >
+                  <Plus className="h-4 w-4" />
+                  Order Signature Item
+                </button>
+                <a
+                  href="#catalog"
+                  className="inline-flex h-10 items-center gap-2 rounded-xl border border-stone-700 bg-stone-900/80 px-4 text-xs font-medium text-stone-200 transition-colors hover:border-amber-500/60"
+                >
+                  Explore {CATALOG.length} SKUs
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </a>
+              </div>
+            </div>
+
+            {/* Center Stage: Studio-Lit Nano Banana Hero Shot */}
+            <div className="relative lg:col-span-5">
+              <div className="group relative overflow-hidden rounded-3xl border border-stone-800/80 bg-[#0b0a09] shadow-2xl">
+                <img
+                  key={chapter.image}
+                  src={chapter.image}
+                  alt={chapter.title}
+                  className="aspect-[16/11] w-full object-cover transition-transform duration-700 group-hover:scale-105 lg:aspect-[4/3]"
+                />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b0a09] via-transparent to-transparent opacity-60" />
+                <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-[11px] text-stone-300">
+                  <span className="rounded-full border border-stone-700/80 bg-stone-950/80 px-2.5 py-1 backdrop-blur">
+                    Drag or click to switch
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCategory(chapter.category);
+                      document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
+                    }}
+                    className="inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-stone-950/80 px-3 py-1 font-medium text-amber-300 backdrop-blur hover:bg-amber-500 hover:text-stone-950"
+                  >
+                    Filter {chapter.category} <ArrowRight className="h-3 w-3" />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Rail: THE LINEUP Quick-Jump Index */}
+            <div className="space-y-3 lg:col-span-3">
+              <div className="flex items-center justify-between border-b border-stone-800 pb-2">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-stone-400">
+                  THE LINEUP
+                </span>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    aria-label="Previous collection"
+                    onClick={() =>
+                      setChapterIdx(
+                        (i) => (i - 1 + SIGNATURE_CHAPTERS.length) % SIGNATURE_CHAPTERS.length,
+                      )
+                    }
+                    className="flex h-7 w-7 items-center justify-center rounded-lg border border-stone-800 text-stone-400 hover:border-stone-600 hover:text-white"
+                  >
+                    <ChevronLeft className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Next collection"
+                    onClick={() =>
+                      setChapterIdx((i) => (i + 1) % SIGNATURE_CHAPTERS.length)
+                    }
+                    className="flex h-7 w-7 items-center justify-center rounded-lg border border-stone-800 text-stone-400 hover:border-stone-600 hover:text-white"
+                  >
+                    <ChevronRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                {SIGNATURE_CHAPTERS.map((c, idx) => {
+                  const active = idx === chapterIdx;
+                  return (
+                    <button
+                      key={c.index}
+                      type="button"
+                      onClick={() => setChapterIdx(idx)}
+                      className={`flex w-full items-center justify-between rounded-xl border px-3 py-2.5 text-left transition-all ${
+                        active
+                          ? "border-amber-500/50 bg-amber-500/10 text-white"
+                          : "border-stone-800/60 bg-stone-950/40 text-stone-400 hover:border-stone-700 hover:text-stone-200"
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span
+                          className={`font-mono text-[11px] tabular-nums ${
+                            active ? "text-amber-400 font-bold" : "text-stone-500"
+                          }`}
+                        >
+                          {c.index}
+                        </span>
+                        <span className="truncate text-xs font-medium">
+                          {c.shortLabel}
+                        </span>
+                      </div>
+                      <span className="ml-2 shrink-0 text-[11px] text-stone-400 tabular-nums">
+                        {c.price}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="grid grid-cols-3 gap-2 border-t border-stone-800 pt-3 text-center">
+                <div>
+                  <div className="text-sm font-semibold text-white tabular-nums">57 yrs</div>
+                  <div className="text-[10px] text-stone-500">Since 1969</div>
+                </div>
+                <div>
+                  <div className="text-sm font-semibold text-white tabular-nums">{CATALOG.length}</div>
+                  <div className="text-[10px] text-stone-500">Total SKUs</div>
+                </div>
+                <div>
+                  <div className="text-sm font-semibold text-white tabular-nums">5 Yrs</div>
+                  <div className="text-[10px] text-stone-500">Warranty</div>
+                </div>
               </div>
             </div>
           </div>
 
-          {/* Layered Showcase Card */}
-          <div className="relative lg:col-span-6">
-            <div className="relative overflow-hidden rounded-3xl border border-stone-800 bg-gradient-to-br from-stone-900 via-[#171310] to-stone-950 p-6 sm:p-8">
-              <div className="pointer-events-none select-none font-display text-7xl font-bold tracking-widest text-white/[0.04] sm:text-8xl">
-                {chapter.watermark}
-              </div>
-              <div className="relative -mt-10 flex flex-col items-center">
-                <img
-                  src={chapter.image}
-                  alt={chapter.title}
-                  className="h-64 w-full rounded-2xl object-cover shadow-2xl sm:h-72"
-                />
-                <div className="mt-5 flex w-full items-start justify-between gap-4">
-                  <div>
-                    <div className="text-[11px] font-semibold uppercase tracking-widest text-amber-400">
-                      {chapter.index} / 04 · {chapter.tag}
-                    </div>
-                    <h2 className="mt-1 font-display text-2xl font-bold text-white">
-                      {chapter.title}
-                    </h2>
-                    <p className="mt-1 text-xs leading-relaxed text-stone-400">
-                      {chapter.description}
-                    </p>
-                  </div>
-                  <div className="shrink-0 text-right">
-                    <div className="text-sm font-semibold text-amber-400 tabular-nums">
-                      {chapter.price}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setCategory(chapter.category);
-                        document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
-                      }}
-                      className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-stone-200 hover:text-amber-300"
-                    >
-                      View line <ArrowRight className="h-3 w-3" />
-                    </button>
-                  </div>
-                </div>
-
-                <div className="mt-5 flex w-full items-center justify-between border-t border-stone-800 pt-4">
-                  <div className="flex flex-wrap gap-1.5">
-                    {chapter.highlights.map((h) => (
-                      <span
-                        key={h}
-                        className="rounded-full border border-stone-700 bg-stone-900 px-2.5 py-0.5 text-[11px] text-stone-300"
-                      >
-                        {h}
-                      </span>
-                    ))}
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      aria-label="Previous collection"
-                      onClick={() =>
-                        setChapterIdx(
-                          (i) => (i - 1 + SIGNATURE_CHAPTERS.length) % SIGNATURE_CHAPTERS.length,
-                        )
-                      }
-                      className="flex h-8 w-8 items-center justify-center rounded-lg border border-stone-700 text-stone-300 hover:bg-stone-800"
-                    >
-                      <ChevronLeft className="h-4 w-4" />
-                    </button>
-                    <button
-                      type="button"
-                      aria-label="Next collection"
-                      onClick={() =>
-                        setChapterIdx((i) => (i + 1) % SIGNATURE_CHAPTERS.length)
-                      }
-                      className="flex h-8 w-8 items-center justify-center rounded-lg border border-stone-700 text-stone-300 hover:bg-stone-800"
-                    >
-                      <ChevronRight className="h-4 w-4" />
-                    </button>
-                  </div>
-                </div>
-              </div>
+          {/* Bottom Editorial Progress Bar */}
+          <div className="mt-8 flex items-center gap-4 border-t border-stone-800/80 pt-4 text-[11px] uppercase tracking-[0.18em] text-stone-400">
+            <span className="shrink-0 tabular-nums text-amber-400">
+              {chapter.index} / 0{SIGNATURE_CHAPTERS.length}
+            </span>
+            <div className="h-1 flex-1 overflow-hidden rounded-full bg-stone-800">
+              <div
+                className="h-full rounded-full bg-amber-500 transition-all duration-500"
+                style={{
+                  width: `${((chapterIdx + 1) / SIGNATURE_CHAPTERS.length) * 100}%`,
+                }}
+              />
             </div>
+            <a
+              href="#catalog"
+              className="shrink-0 text-stone-300 transition-colors hover:text-amber-400"
+            >
+              Scroll to {CATALOG.length} Products ↓
+            </a>
           </div>
         </div>
       </section>
