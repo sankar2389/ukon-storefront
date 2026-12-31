@@ -72,6 +72,15 @@ const MOTION_STAGES = [
   },
   {
     index: "02",
+    metric: "5 mm",
+    title: "Mahalaxmi Triply & Tawa",
+    copy: "Heavy-gauge triply stainless kadais and 5mm non-stick tawas for even heat distribution.",
+    image: "/images/daylight-triply-kadai.jpg",
+    skuId: 48,
+    price: "₹2,195",
+  },
+  {
+    index: "03",
     metric: "800 W",
     title: "Icon 800W 3-Jar Mixer",
     copy: "High-torque copper motor built for heavy Indian masalas, chutneys, and wet batter.",
@@ -80,7 +89,7 @@ const MOTION_STAGES = [
     price: "₹4,950",
   },
   {
-    index: "03",
+    index: "04",
     metric: "Granite",
     title: "Dura 2L Table Top Grinder",
     copy: "Natural granite roller stones with quiet drive for daily idli and dosa batter.",
@@ -89,22 +98,13 @@ const MOTION_STAGES = [
     price: "₹5,750",
   },
   {
-    index: "04",
+    index: "05",
     metric: "3 Burner",
     title: "Glory Glasstop Gas Stove",
     copy: "Toughened black glass top with forged brass burners and heavy cast-iron pan supports.",
     image: "/images/daylight-glory-stove.jpg",
     skuId: 76,
     price: "₹7,850",
-  },
-  {
-    index: "05",
-    metric: "5 mm",
-    title: "Mahalaxmi Triply & Tawa",
-    copy: "Heavy-gauge triply stainless kadais and 5mm non-stick tawas for even heat distribution.",
-    image: "/images/daylight-triply-kadai.jpg",
-    skuId: 48,
-    price: "₹2,195",
   },
 ] as const;
 
