@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { motion, useScroll, useTransform } from "motion/react";
 import {
   ArrowRight,
   Check,
@@ -8,7 +9,6 @@ import {
   Package,
   Phone,
   Plus,
-  RotateCcw,
   Search,
   ShieldCheck,
   ShoppingBag,
@@ -81,96 +81,55 @@ const SCROLL_BEATS = [
   },
 ];
 
-function FrostWipeHero({
-  onExplore,
-}: {
-  onExplore: () => void;
-}) {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
-  const [wiped, setWiped] = useState(false);
-
-  const paintFrost = () => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-    const { width, height } = canvas;
-    ctx.globalCompositeOperation = "source-over";
-    ctx.clearRect(0, 0, width, height);
-
-    const grad = ctx.createLinearGradient(0, 0, width, height);
-    grad.addColorStop(0, "rgba(241, 245, 249, 0.94)");
-    grad.addColorStop(0.5, "rgba(226, 232, 240, 0.88)");
-    grad.addColorStop(1, "rgba(248, 250, 252, 0.94)");
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, width, height);
-
-    // Subtle frosted crystal speckles
-    for (let i = 0; i < 420; i++) {
-      const x = (Math.sin(i * 12.9898) * 43758.5453) % 1;
-      const y = (Math.sin(i * 78.233) * 43758.5453) % 1;
-      ctx.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.65)" : "rgba(148,163,184,0.22)";
-      ctx.beginPath();
-      ctx.arc(Math.abs(x) * width, Math.abs(y) * height, (i % 3) + 1, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    setWiped(false);
-  };
-
-  useEffect(() => {
-    paintFrost();
-  }, []);
-
-  const eraseAt = (clientX: number, clientY: number) => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const rect = canvas.getBoundingClientRect();
-    const x = ((clientX - rect.left) / rect.width) * canvas.width;
-    const y = ((clientY - rect.top) / rect.height) * canvas.height;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-    ctx.globalCompositeOperation = "destination-out";
-    const r = 46;
-    const g = ctx.createRadialGradient(x, y, r * 0.25, x, y, r);
-    g.addColorStop(0, "rgba(0,0,0,1)");
-    g.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fill();
-    if (!wiped) setWiped(true);
-  };
+function SeamlessHero({ onExplore }: { onExplore: () => void }) {
+  const ref = useRef<HTMLElement | null>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start start", "end start"],
+  });
+  const bgScale = useTransform(scrollYProgress, [0, 1], [1, 1.12]);
+  const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "14%"]);
+  const textY = useTransform(scrollYProgress, [0, 1], ["0%", "24%"]);
+  const textOpacity = useTransform(scrollYProgress, [0, 0.75], [1, 0]);
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-[#e4ebf5] via-[#eef3fa] to-[#f8fafc] text-slate-900">
-      {/* Sunlit ambient glow */}
-      <div className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-amber-200/35 blur-3xl" />
-      <div className="pointer-events-none absolute -left-24 bottom-0 h-80 w-80 rounded-full bg-sky-200/40 blur-3xl" />
+    <section
+      ref={ref}
+      className="relative flex min-h-[82vh] items-center overflow-hidden bg-[#3b6fd8] text-white"
+    >
+      <motion.img
+        src="/images/daylight-diva-cooker.jpg"
+        alt="UKON 3D Pressure Cooker"
+        style={{ scale: bgScale, y: bgY }}
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+      />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-slate-950/55 via-slate-950/20 to-transparent" />
 
-      <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:py-20">
-        <div className="space-y-6 lg:col-span-6">
-          <div className="inline-flex items-center gap-2 rounded-full border border-slate-300/80 bg-white/80 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-700 backdrop-blur">
-            <Sparkles className="h-3.5 w-3.5 text-orange-500" />
+      <motion.div
+        style={{ y: textY, opacity: textOpacity }}
+        className="relative z-10 mx-auto w-full max-w-7xl px-4 py-20 sm:px-6"
+      >
+        <div className="max-w-xl space-y-6">
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/15 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-white backdrop-blur-md">
+            <Sparkles className="h-3.5 w-3.5 text-[#d9f94b]" />
             PSY Daspan · Madurai Since 1969
           </div>
 
-          <h1 className="font-display text-5xl font-black leading-[0.95] tracking-tight text-slate-950 sm:text-7xl">
-            Wipe the
+          <h1 className="font-display text-5xl font-black leading-[0.95] tracking-tight text-white sm:text-7xl">
+            Built for Indian
             <br />
-            steam off
+            kitchens.
           </h1>
 
-          <p className="max-w-md text-sm leading-relaxed text-slate-600 sm:text-base">
-            UKON crafts {CATALOG.length} cookware &amp; appliance essentials for Indian kitchens.
-            <span className="font-semibold text-orange-600"> Brush the cooker with your hand</span>{" "}
-            to reveal the finish.
+          <p className="max-w-md text-sm leading-relaxed text-blue-50/95 sm:text-base">
+            {CATALOG.length} cookware &amp; appliance essentials — Diva &amp; Daspan pressure
+            cookers, Mahalaxmi triply, Icon mixers, and Dura wet grinders.
           </p>
 
           <div className="flex flex-wrap items-center gap-3">
             <a
               href="#shelf"
-              className="inline-flex h-11 items-center gap-2 rounded-full bg-[#f97316] px-6 text-xs font-bold uppercase tracking-wider text-white shadow-lg shadow-orange-500/25 transition-transform hover:scale-[1.02]"
+              className="inline-flex h-11 items-center gap-2 rounded-full bg-[#f97316] px-6 text-xs font-bold uppercase tracking-wider text-white shadow-lg shadow-orange-500/30 transition-transform hover:scale-[1.03]"
             >
               Pick Your Lineup
               <ArrowRight className="h-4 w-4" />
@@ -178,67 +137,13 @@ function FrostWipeHero({
             <button
               type="button"
               onClick={onExplore}
-              className="inline-flex h-11 items-center gap-2 rounded-full border border-slate-300 bg-white/90 px-5 text-xs font-semibold text-slate-800 hover:bg-white"
+              className="inline-flex h-11 items-center gap-2 rounded-full border border-white/40 bg-white/15 px-5 text-xs font-semibold text-white backdrop-blur-md hover:bg-white/25"
             >
               Explore {CATALOG.length} SKUs
             </button>
           </div>
         </div>
-
-        {/* Interactive 3D Tilt + Frost-Wipe Stage */}
-        <div className="relative flex flex-col items-center lg:col-span-6">
-          <div
-            className="relative w-full max-w-md overflow-hidden rounded-[2rem] border border-white bg-gradient-to-b from-white/90 to-slate-100/90 p-8 shadow-[0_30px_70px_-20px_rgba(15,23,42,0.2)]"
-            style={{ perspective: "1200px" }}
-            onPointerMove={(e) => {
-              const rect = e.currentTarget.getBoundingClientRect();
-              const nx = (e.clientX - rect.left) / rect.width - 0.5;
-              const ny = (e.clientY - rect.top) / rect.height - 0.5;
-              setTilt({ rx: -ny * 14, ry: nx * 18 });
-              eraseAt(e.clientX, e.clientY);
-            }}
-            onPointerLeave={() => setTilt({ rx: 0, ry: 0 })}
-          >
-            <div
-              className="relative flex aspect-square items-center justify-center transition-transform duration-150 ease-out"
-              style={{
-                transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
-                transformStyle: "preserve-3d",
-              }}
-            >
-              <img
-                src="https://www.psyshoppy.com/public/uploads/all/BnaSzlSj2LUwhnchnv9zhGSGIjaIagqBJs0s0KLq.png"
-                alt="Diva 5L Induction Base Pressure Cooker"
-                className="h-full w-full object-contain drop-shadow-[0_28px_28px_rgba(15,23,42,0.22)]"
-              />
-            </div>
-
-            <canvas
-              ref={canvasRef}
-              width={480}
-              height={480}
-              onPointerDown={(e) => eraseAt(e.clientX, e.clientY)}
-              className="absolute inset-0 h-full w-full cursor-grab touch-none"
-            />
-
-            <div className="pointer-events-none absolute bottom-4 left-5 right-5 flex items-center justify-between text-[11px] font-medium text-slate-500">
-              <span>{wiped ? "Gleaming finish revealed" : "Brush to wipe frost"}</span>
-              <span className="font-mono text-slate-700">DIVA 5L IB · ₹1,775</span>
-            </div>
-          </div>
-
-          {wiped && (
-            <button
-              type="button"
-              onClick={paintFrost}
-              className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-800"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              Frost again
-            </button>
-          )}
-        </div>
-      </div>
+      </motion.div>
     </section>
   );
 }
@@ -255,7 +160,6 @@ export default function App() {
   const [customerPhone, setCustomerPhone] = useState("");
   const [gstin, setGstin] = useState("");
   const [orderPlaced, setOrderPlaced] = useState(false);
-  const [beatIdx, setBeatIdx] = useState(0);
 
   const shelfItems = useMemo(
     () =>
@@ -406,106 +310,90 @@ export default function App() {
         </div>
       </header>
 
-      {/* Beat 1: Millibar-style "Wipe the steam off" 3D Hero */}
-      <FrostWipeHero
+      {/* Beat 1: Seamless Full-Bleed Nano Banana 3D Hero */}
+      <SeamlessHero
         onExplore={() =>
           document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" })
         }
       />
 
-      {/* Beat 2: Scroll/Click 3D Craft Choreography (57 yrs -> 5 mm -> 1800 W) */}
-      <section className="border-y border-slate-200/80 bg-[#edf2f8] py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-orange-600">
-                Craft Choreography
-              </span>
-              <h2 className="font-display text-3xl font-black tracking-tight text-slate-950">
-                Built to outlast decades
-              </h2>
-            </div>
-            <div className="flex gap-2">
-              {SCROLL_BEATS.map((b, i) => (
-                <button
-                  key={b.metric}
-                  type="button"
-                  onClick={() => setBeatIdx(i)}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-all ${
-                    beatIdx === i
-                      ? "bg-slate-950 text-white shadow-sm"
-                      : "border border-slate-300 bg-white text-slate-600 hover:text-slate-950"
-                  }`}
-                >
+      {/* Beat 2: Scroll-Revealed 3D Craft Choreography (Borderless) */}
+      <section className="bg-[#f1f5f9] py-20">
+        <div className="mx-auto max-w-7xl space-y-20 px-4 sm:px-6">
+          {SCROLL_BEATS.map((b) => (
+            <motion.div
+              key={b.metric}
+              initial={{ opacity: 0, y: 40 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.35 }}
+              transition={{ duration: 0.6, ease: "easeOut" }}
+              className="grid items-center gap-10 lg:grid-cols-12"
+            >
+              <div
+                className={`space-y-4 lg:col-span-6 ${
+                  b.align === "left" ? "lg:order-2" : ""
+                }`}
+              >
+                <div className="font-display text-6xl font-black leading-none tracking-tight text-slate-950 sm:text-8xl">
                   {b.metric}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="grid items-center gap-10 rounded-[2rem] border border-white bg-gradient-to-br from-white/95 to-slate-100/90 p-6 shadow-xl sm:p-10 lg:grid-cols-12">
-            <div
-              className={`space-y-4 lg:col-span-6 ${
-                SCROLL_BEATS[beatIdx].align === "left" ? "lg:order-2" : ""
-              }`}
-            >
-              <div className="font-display text-6xl font-black leading-none tracking-tight text-slate-950 sm:text-8xl">
-                {SCROLL_BEATS[beatIdx].metric}
+                </div>
+                <h2 className="text-2xl font-bold text-slate-900">{b.title}</h2>
+                <p className="max-w-md text-sm leading-relaxed text-slate-600 sm:text-base">
+                  {b.copy}
+                </p>
               </div>
-              <h3 className="text-xl font-bold text-slate-900">
-                {SCROLL_BEATS[beatIdx].title}
-              </h3>
-              <p className="max-w-md text-sm leading-relaxed text-slate-600">
-                {SCROLL_BEATS[beatIdx].copy}
-              </p>
-            </div>
 
-            <div
-              className={`flex items-center justify-center lg:col-span-6 ${
-                SCROLL_BEATS[beatIdx].align === "left" ? "lg:order-1" : ""
-              }`}
-              style={{ perspective: "1000px" }}
-            >
-              <img
-                key={SCROLL_BEATS[beatIdx].image}
-                src={SCROLL_BEATS[beatIdx].image}
-                alt={SCROLL_BEATS[beatIdx].title}
-                className="h-64 w-full max-w-sm object-contain drop-shadow-[0_26px_26px_rgba(15,23,42,0.2)] transition-all duration-500 hover:rotate-2 hover:scale-105 sm:h-72"
-              />
-            </div>
-          </div>
+              <motion.div
+                initial={{ opacity: 0, scale: 0.92, y: 20 }}
+                whileInView={{ opacity: 1, scale: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.35 }}
+                transition={{ duration: 0.65, ease: "easeOut" }}
+                className={`flex items-center justify-center lg:col-span-6 ${
+                  b.align === "left" ? "lg:order-1" : ""
+                }`}
+              >
+                <img
+                  src={b.image}
+                  alt={b.title}
+                  className="h-72 w-full max-w-md object-contain mix-blend-multiply drop-shadow-[0_28px_24px_rgba(15,23,42,0.16)] sm:h-80"
+                />
+              </motion.div>
+            </motion.div>
+          ))}
         </div>
       </section>
 
-      {/* Beat 3: Sunlit "Now you're ready" Action Banner */}
-      <section className="relative overflow-hidden bg-gradient-to-r from-[#f8fafc] via-[#eef2f6] to-[#e2e8f0] py-14">
-        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 sm:flex-row sm:items-center sm:px-6">
+      {/* Beat 3: Full-Bleed Sunlit "Now you're ready" */}
+      <section className="relative overflow-hidden bg-[#3b6fd8] py-20 text-white">
+        <img
+          src="/images/daylight-triply-kadai.jpg"
+          alt="Mahalaxmi Triply Cookware"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-85"
+        />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-slate-950/60 via-slate-950/25 to-transparent" />
+        <div className="relative z-10 mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 sm:flex-row sm:items-center sm:px-6">
           <div>
-            <h2 className="font-display text-4xl font-black tracking-tight text-slate-950 sm:text-5xl">
+            <h2 className="font-display text-4xl font-black tracking-tight text-white sm:text-6xl">
               Now you&apos;re ready
             </h2>
-            <p className="mt-1.5 text-sm text-slate-600">
+            <p className="mt-2 text-sm text-blue-50/90">
               Order single units at MRP or switch to Dealer Case Lot for wholesale dispatch.
             </p>
           </div>
-          <div className="flex flex-wrap gap-3">
-            <button
-              type="button"
-              onClick={() => {
-                setMode((m) => (m === "retail" ? "dealer" : "retail"));
-              }}
-              className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#f97316] px-6 text-xs font-bold text-white shadow-lg shadow-orange-500/25 transition-transform hover:scale-[1.02]"
-            >
-              {mode === "retail" ? "Switch to Dealer Case Lot" : "Switch to Retail MRP"}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setMode((m) => (m === "retail" ? "dealer" : "retail"))}
+            className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#f97316] px-6 text-xs font-bold text-white shadow-lg shadow-orange-500/30 transition-transform hover:scale-[1.03]"
+          >
+            {mode === "retail" ? "Switch to Dealer Case Lot" : "Switch to Retail MRP"}
+          </button>
         </div>
       </section>
 
-      {/* Beat 4: Millibar "Take what you like" Physical Lift-Up 4-Item Shelf */}
-      <section id="shelf" className="border-b border-slate-200 bg-[#e9eff6] py-16">
+      {/* Beat 4: Seamless "Take what you like" Spring Lift-Up Shelf */}
+      <section id="shelf" className="border-b border-slate-200 bg-[#e9eff6] py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+          <div className="mb-12 flex flex-wrap items-end justify-between gap-4">
             <div>
               <h2 className="font-display text-4xl font-black tracking-tight text-slate-950 sm:text-5xl">
                 Take what you like
@@ -528,26 +416,26 @@ export default function App() {
             </div>
           </div>
 
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {shelfItems.map((item) => {
               const qty = cart[item.id]?.qty ?? 0;
               const lifted = qty > 0;
               return (
-                <div
-                  key={item.id}
-                  className="flex flex-col items-center rounded-3xl border border-white/80 bg-gradient-to-b from-white/70 to-[#dde6f0]/80 p-6 text-center shadow-sm"
-                >
-                  <div className="relative flex h-52 w-full items-center justify-center">
+                <div key={item.id} className="flex flex-col items-center text-center">
+                  <motion.div
+                    animate={{
+                      y: lifted ? -28 : 0,
+                      scale: lifted ? 1.12 : 1,
+                    }}
+                    transition={{ type: "spring", stiffness: 320, damping: 22 }}
+                    className="relative flex h-56 w-full items-center justify-center"
+                  >
                     <img
                       src={item.image}
                       alt={item.name}
-                      className={`h-44 w-44 object-contain transition-all duration-500 ease-out ${
-                        lifted
-                          ? "-translate-y-7 scale-110 drop-shadow-[0_34px_24px_rgba(15,23,42,0.28)]"
-                          : "translate-y-0 scale-100 drop-shadow-[0_14px_14px_rgba(15,23,42,0.16)]"
-                      }`}
+                      className="h-48 w-48 object-contain mix-blend-multiply drop-shadow-[0_24px_20px_rgba(15,23,42,0.22)]"
                     />
-                  </div>
+                  </motion.div>
 
                   <h3 className="mt-2 line-clamp-1 text-base font-bold text-slate-950">
                     {item.name}
@@ -556,7 +444,6 @@ export default function App() {
                     {item.brand} · {inr(item.mrp)}
                   </div>
 
-                  {/* Millibar - 0 + Stepper Pill */}
                   <div className="mt-4 inline-flex items-center gap-3 rounded-full border border-slate-200 bg-white px-3 py-1.5 shadow-sm">
                     <button
                       type="button"
