@@ -138,22 +138,43 @@ function MotionPipelineShowcase({
   );
   const stage = MOTION_STAGES[activeIdx];
 
+  // Clicking a switcher must move the scroll position to that stage, otherwise
+  // the scroll listener overwrites activeIdx on the next tick and it snaps back.
+  const goToStage = (idx: number) => {
+    const el = trackRef.current;
+    if (!el) {
+      setActiveIdx(idx);
+      return;
+    }
+    const trackTop = el.getBoundingClientRect().top + window.scrollY;
+    const scrollable = el.offsetHeight - window.innerHeight;
+    const progress = (idx + 0.5) / MOTION_STAGES.length;
+    window.scrollTo({ top: trackTop + progress * scrollable, behavior: "smooth" });
+    setActiveIdx(idx);
+  };
+
   return (
     <section ref={trackRef} className="relative h-[280vh] bg-[#3b6fd8] text-white">
       <div className="sticky top-16 flex h-[calc(100vh-4rem)] items-center overflow-hidden">
-        <AnimatePresence mode="wait">
-          <motion.img
-            key={stage.image}
-            src={stage.image}
-            alt={stage.title}
-            initial={{ opacity: 0, scale: 1.06 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.98 }}
-            transition={{ duration: 0.55, ease: "easeOut" }}
-            style={{ scale: stageScale, x: stageX }}
-            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
-          />
-        </AnimatePresence>
+        {/* Scroll-driven parallax (scale + drift) lives on this wrapper so the
+            image's own enter/exit scale pop is not overridden by a style MotionValue. */}
+        <motion.div
+          style={{ scale: stageScale, x: stageX }}
+          className="absolute inset-0"
+        >
+          <AnimatePresence mode="sync">
+            <motion.img
+              key={stage.image}
+              src={stage.image}
+              alt={stage.title}
+              initial={{ opacity: 0, scale: 1.06 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.98 }}
+              transition={{ duration: 0.5, ease: "easeOut" }}
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+            />
+          </AnimatePresence>
+        </motion.div>
 
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-slate-950/65 via-slate-950/20 to-slate-950/25" />
 
@@ -208,7 +229,7 @@ function MotionPipelineShowcase({
               <button
                 key={s.index}
                 type="button"
-                onClick={() => setActiveIdx(idx)}
+                onClick={() => goToStage(idx)}
                 className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs transition-all ${
                   activeIdx === idx
                     ? "bg-white text-slate-950 font-bold shadow-sm"
