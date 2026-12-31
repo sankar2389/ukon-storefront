@@ -346,61 +346,63 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[#f8fafc] text-slate-900">
       {/* Light Millibar Floating Header */}
-      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/85 text-slate-900 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
-          <div className="flex items-center gap-2.5">
+      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 text-slate-900 backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:h-16 sm:gap-4 sm:px-6">
+          <div className="flex min-w-0 shrink-0 items-center gap-2 sm:gap-2.5">
             <img
               src="/images/57-years.png"
               alt="57 Years of Excellence"
-              className="h-9 w-9 rounded-full border border-slate-200 bg-white object-contain p-0.5"
+              className="h-8 w-8 shrink-0 rounded-full border border-slate-200 bg-white object-contain p-0.5 sm:h-9 sm:w-9"
             />
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="font-display text-xl font-black tracking-tight text-slate-950">
+                <span className="font-display text-lg font-black tracking-tight text-slate-950 sm:text-xl">
                   UKON
                 </span>
-                <span className="rounded-full bg-orange-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-orange-600">
+                <span className="hidden rounded-full bg-orange-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-orange-600 sm:inline-flex">
                   by PSY Daspan
                 </span>
               </div>
-              <p className="hidden text-[11px] text-slate-500 sm:block">
+              <p className="hidden text-[11px] text-slate-500 md:block">
                 Madurai · Since 1969 · Diva · Daspan · Saraswathi · Mahalaxmi
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
-            <div className="flex rounded-full border border-slate-200 bg-slate-100 p-0.5 text-xs">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
+            <div className="flex shrink-0 rounded-full border border-slate-200 bg-slate-100 p-0.5 text-[11px] sm:text-xs">
               <button
                 type="button"
                 onClick={() => setMode("retail")}
-                className={`rounded-full px-3 py-1 font-medium transition-colors ${
+                className={`whitespace-nowrap rounded-full px-2.5 py-1 font-medium transition-colors sm:px-3 ${
                   mode === "retail"
                     ? "bg-white text-slate-950 shadow-sm"
                     : "text-slate-500 hover:text-slate-900"
                 }`}
               >
-                Retail MRP
+                <span className="sm:hidden">Retail</span>
+                <span className="hidden sm:inline">Retail MRP</span>
               </button>
               <button
                 type="button"
                 onClick={() => setMode("dealer")}
-                className={`rounded-full px-3 py-1 font-medium transition-colors ${
+                className={`whitespace-nowrap rounded-full px-2.5 py-1 font-medium transition-colors sm:px-3 ${
                   mode === "dealer"
                     ? "bg-white text-slate-950 shadow-sm"
                     : "text-slate-500 hover:text-slate-900"
                 }`}
               >
-                Dealer Case Lot
+                <span className="sm:hidden">Dealer</span>
+                <span className="hidden sm:inline">Dealer Case Lot</span>
               </button>
             </div>
 
             <button
               type="button"
               onClick={() => setCartOpen(true)}
-              className="inline-flex h-9 items-center gap-2 rounded-full bg-[#f97316] px-4 text-xs font-bold text-white shadow-sm transition-transform hover:scale-[1.02]"
+              className="inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#f97316] px-3 text-[11px] font-bold text-white shadow-sm transition-transform hover:scale-[1.02] sm:h-9 sm:gap-2 sm:px-4 sm:text-xs"
             >
-              <ShoppingBag className="h-3.5 w-3.5" />
+              <ShoppingBag className="h-3.5 w-3.5 shrink-0" />
               <span>
                 {cartCount > 0 ? `${cartCount} · ${inr(cartTotal)}` : "Tray (0)"}
               </span>
